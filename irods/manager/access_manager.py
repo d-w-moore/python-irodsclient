@@ -69,17 +69,17 @@ class AccessManager(Manager):
         Only one of 'data_object' or 'collection' may be specified.
 
         Args:
-            user: an iRODSUser or iRODSGroup object for whom the permission is to be calculated.
-            collection: an iRODS logical path or iRODSCollection.
-            data_object: an iRODS logical path or iRODSDataObject.
-            specific_query (default ""): a SpecificQuery object or an alias specifying
+            user: An iRODSUser or iRODSGroup object for whom the permission is to be calculated.
+            collection: An iRODS logical path or iRODSCollection.
+            data_object: An iRODS logical path or iRODSDataObject.
+            specific_query (default ""): A SpecificQuery object or an alias specifying
                 the specific query used for the calculation.  The default value of "" will be
                 interpreted to mean the designated specific query preconfigured for this express
                 purpose.  If the server does not cache a query under that alias, or if None is
                 given as a value, then the calculation will be done via a general query.
 
         Returns:
-            a named tuple representing the permission results in terms of both the symbolic
+            A named tuple representing the permission results in terms of both the symbolic
             string (<retval>.as_string) and integer code (<retval>.as_integer).  If no ACLs
             exist granting permission for the named user or group, then None is returned.
         """
