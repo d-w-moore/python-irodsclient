@@ -728,6 +728,23 @@ class TestUserAndGroup(unittest.TestCase):
             if test_group:
                 test_group.remove()
 
+    def test_users_distinct_between_zones__issue_843(self):
+        test_zone = bob1 = bob2 = None
+        try:
+            test_zone = self.sess.zones.create('notMyZone', 'remote')
+            bob1 = self.sess.users.create("bob", user_zone=test_zone.name, user_type='rodsuser' )
+            bob2 = self.sess.users.create("bob", user_zone=self.sess.zone, user_type='rodsuser')
+
+            # Prior to fix, this would raise MultipleResultsFound
+            bob = self.sess.groups.get("bob")
+        finally:
+            if bob1:
+                bob1.remove()
+            if bob2:
+                bob2.remove()
+            if test_zone:
+                test_zone.remove()
+
 if __name__ == "__main__":
     # let the tests find the parent irods lib
     sys.path.insert(0, os.path.abspath("../.."))
