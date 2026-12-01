@@ -19,6 +19,13 @@ class iRODSUser:
     def set_quota(self, amount, resource="total"):
         self.manager.set_quota(self.name, amount, resource=resource)
 
+    def __eq__(self, other_user):
+        # For the case of (iRODSUser_instance == iRODSGroup_instance), iRODSGroup.__eq__ is the fallback
+        # chosen by the Python interpreter when NotImplemented is returned.
+        if not isinstance(other_user, iRODSUser):
+            return NotImplemented
+        return (self.name, self.zone) == (other_user.name, other_user.zone)
+
     def __init__(self, manager, result=None):
         self.manager = manager
         if result:
@@ -89,6 +96,11 @@ class iRODSGroup:
     @property
     def zone(self):
         return self.manager.sess.zone
+
+    def __eq__(self, other_group_or_user):
+        if not isinstance(other_group_or_user, (iRODSUser, iRODSGroup)):
+            return NotImplemented
+        return (self.name, self.zone) == (other_group_or_user.name, other_group_or_user.zone)
 
     def __init__(self, manager, result=None):
         self.manager = manager

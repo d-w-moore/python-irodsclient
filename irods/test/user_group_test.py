@@ -710,6 +710,23 @@ class TestUserAndGroup(unittest.TestCase):
         with open(auth_file, "rb") as f:
             self.assertEqual(auth_file_contents, f.read())
 
+    def test_that_the_in_operator_detects_a_user_among_group_members__issue_847(self):
+        test_user = test_group = None
+        try:
+            test_user = self.sess.users.create('bob', user_type='rodsuser')
+            test_group = self.sess.groups.create('lab')
+
+            # By default, the new user shouldn't be among the new group's members
+            self.assertNotIn(test_user, test_group.members)
+
+            # Add the user as a member and show the "in" operator works for iRODSUser objects.
+            test_group.addmember(test_user.name)
+            self.assertIn(test_user, test_group.members)
+        finally:
+            if test_user:
+                test_user.remove()
+            if test_group:
+                test_group.remove()
 
     def test_users_distinct_between_zones__issue_843(self):
         test_zone = bob1 = bob2 = None
