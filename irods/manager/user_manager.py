@@ -28,6 +28,13 @@ from .. import MAX_PASSWORD_LENGTH
 logger = logging.getLogger(__name__)
 
 
+class NonlocalGroupError(ValueError):
+    """
+    Raised if an attempt is made to create an iRODS group non local to the connected zone.
+    """
+    pass
+
+
 class UserManager(Manager):
     def _get_session(self):
         return self.sess
@@ -334,6 +341,10 @@ class GroupManager(UserManager):
 
         if callable(user_type):
             user_type = user_type(self.sess)
+
+        if user_zone not in ("", self.sess.zone):
+                msg = "iRODS Groups are only representable in the context of their local zone."
+                raise NonlocalGroupError(msg)
 
         if user_zone != "" or auth_str != "" or user_type not in ("", "rodsgroup"):
             warnings.warn(
