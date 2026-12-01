@@ -738,12 +738,13 @@ class TestUserAndGroup(unittest.TestCase):
             # Prior to fix, this would raise MultipleResultsFound
             bob_as_group = self.sess.groups.get("bob", self.sess.zone)
 
-            # Assert the local and remote users
+            # Assert the local and remote users can be independently identified and are not equal.
             bob_as_local_user = self.sess.users.get("bob", self.sess.zone)
-            self.assertEqual(bob_as_group, bob_as_local_user)
-
             bob_remote = self.sess.users.get("bob", test_zone.name)
             self.assertNotEqual(bob_remote, bob_as_local_user)
+
+            # Assert that bob the group, and bob the user, compare as equal.
+            self.assertEqual(bob_as_group, bob_as_local_user)
         finally:
             if bob1:
                 bob1.remove()
