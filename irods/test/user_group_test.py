@@ -729,31 +729,46 @@ class TestUserAndGroup(unittest.TestCase):
                 test_group.remove()
 
     def test_users_distinct_between_zones__issue_843(self):
-        test_zone = bob1 = bob2 = None
+        test_zone = local_bob = remote_bob = None
         try:
             test_zone = self.sess.zones.create('notMyZone_843', 'remote')
-            bob1 = self.sess.users.create("bob", user_zone=test_zone.name, user_type='rodsuser' )
-            bob2 = self.sess.users.create("bob", user_zone=self.sess.zone, user_type='rodsuser')
 
-            # Prior to fix, this would raise MultipleResultsFound
+            # Create two users named 'bob', but one is remote.
+            local_bob = self.sess.users.create("bob", user_type='rodsuser' )
+            remote_bob = self.sess.users.create("bob", user_zone=test_zone.name, user_type='rodsuser')
+
+            # Assert the local user can be retrieved and is equal to the local one just created.
+            bob_as_local_user = self.sess.users.get("bob", user_zone=self.sess.zone)
+            self.assertEqual(local_bob, bob_as_local_user)
+
+            # Assert the rmeote user can be retrieved and is equal to the remote one just created.
+            bob_as_remote_user = self.sess.users.get("bob", user_zone=test_zone.name)
+            self.assertEqual(remote_bob, bob_as_remote_user)
+
+            # Omitting user_zone parameter in users.get should still yield the local user.
+            self.assertEqual(
+                bob_as_local_user,
+                self.sess.users.get("bob")
+            )
+
+            # Assert that the two users, local and remote, are distinct.
+            self.assertNotEqual(bob_as_remote_user, bob_as_local_user)
+
+            # Prior to fix of issue #843, this would raise MultipleResultsFound
             bob_as_group = self.sess.groups.get("bob", self.sess.zone)
-
-            # Assert the local and remote users can be independently identified and are not equal.
-            bob_as_local_user = self.sess.users.get("bob", self.sess.zone)
-            self.assertEqual(bob_as_local_user.zone, self.sess.zone)
-
-            bob_remote = self.sess.users.get("bob", test_zone.name)
-            self.assertEqual(bob_remote.zone, test_zone.name)
-
-            self.assertNotEqual(bob_remote, bob_as_local_user)
 
             # Assert that bob the group, and bob the user, compare as equal.
             self.assertEqual(bob_as_group, bob_as_local_user)
+
+            ## TODO - delete these, as low level checks are supported by the previous assertions- ?
+            #self.assertEqual(bob_as_local_user.zone, self.sess.zone)
+            #self.assertEqual(bob_remote.zone, test_zone.name)
+
         finally:
-            if bob1:
-                bob1.remove()
-            if bob2:
-                bob2.remove()
+            if local_bob:
+                local_bob.remove()
+            if remote_bob:
+                remote_bob.remove()
             if test_zone:
                 test_zone.remove()
 
