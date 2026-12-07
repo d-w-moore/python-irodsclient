@@ -731,7 +731,7 @@ class TestUserAndGroup(unittest.TestCase):
     def test_users_distinct_between_zones__issue_843(self):
         test_zone = bob1 = bob2 = None
         try:
-            test_zone = self.sess.zones.create('notMyZone', 'remote')
+            test_zone = self.sess.zones.create('notMyZone_843', 'remote')
             bob1 = self.sess.users.create("bob", user_zone=test_zone.name, user_type='rodsuser' )
             bob2 = self.sess.users.create("bob", user_zone=self.sess.zone, user_type='rodsuser')
 
@@ -740,7 +740,11 @@ class TestUserAndGroup(unittest.TestCase):
 
             # Assert the local and remote users can be independently identified and are not equal.
             bob_as_local_user = self.sess.users.get("bob", self.sess.zone)
+            self.assertEqual(bob_as_local_user.zone, self.sess.zone)
+
             bob_remote = self.sess.users.get("bob", test_zone.name)
+            self.assertEqual(bob_remote.zone, test_zone.name)
+
             self.assertNotEqual(bob_remote, bob_as_local_user)
 
             # Assert that bob the group, and bob the user, compare as equal.
